@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fraud, Remittance and Borrower Status - CFR Search</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Arial, Helvetica, sans-serif; }
+    body { background-color: #f4f5f7; color: #222; min-height: 100vh; }
+    .top-bar { background-color: #e9ebee; border-bottom: 1px solid #d0d4da; padding: 4px 20px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #333; }
+    .top-bar-right { display: flex; align-items: center; gap: 12px; }
+    .top-bar-right .divider { color: #999; }
+    .header { background-color: #ffffff; border-bottom: 2px solid #d4af37; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .header-left { display: flex; align-items: center; gap: 12px; min-width: 240px; }
+    .rbi-logo { width: 56px; height: 56px; border-radius: 50%; object-fit: contain; flex-shrink: 0; }
+    .bank-name { line-height: 1.25; }
+    .bank-name .hi, .bank-name .en { font-size: 13px; font-weight: 700; color: #1a1a1a; }
+    .bank-name .sub { font-size: 10px; color: #555; }
+    .header-center { text-align: center; flex: 1; }
+    .header-center h1 { font-size: 20px; font-weight: 700; color: #1c2430; }
+    .header-right { text-align: right; min-width: 250px; font-size: 12px; color: #333; }
+    .header-right .user-id { font-weight: 700; color: #1c2430; margin-bottom: 2px; }
+    .header-right .last-login { font-size: 11px; color: #666; display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
+    .last-login-input { font-size: 11px; color: #666; border: 1px solid transparent; background: transparent; text-align: right; width: 155px; padding: 2px 4px; border-radius: 3px; font-family: inherit; }
+    .last-login-input:hover, .last-login-input:focus { border-color: #8a8f98; background: #fff; color: #222; outline: none; }
+    .breadcrumb { background-color: #f0f2f5; border-bottom: 1px solid #d9dce1; padding: 8px 24px; font-size: 13px; font-weight: 600; color: #333; }
+    .container { max-width: 960px; margin: 24px auto; padding: 28px 36px 40px; background-color: #f4f5f7; }
+    .page-title { text-align: center; font-size: 16px; font-weight: 700; color: #222; margin-bottom: 32px; }
+    .form-row-top { display: flex; align-items: flex-start; justify-content: center; gap: 28px; margin-bottom: 28px; }
+    .field-group { flex: 1; max-width: 340px; }
+    .field-group label { display: block; font-size: 13px; font-weight: 600; color: #222; margin-bottom: 8px; }
+    .input-box { width: 100%; padding: 9px 12px; font-size: 13px; border: 1px solid #8a8f98; border-radius: 4px; background-color: #ffffff; color: #222; }
+    .input-box:disabled, .input-box[readonly] { background-color: #ebedf0; color: #666; border-color: #b4b9c2; cursor: not-allowed; }
+    .or-divider { display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 10px; color: #555; font-size: 12px; font-weight: 600; }
+    .or-divider::before, .or-divider::after { content: ""; width: 1px; height: 22px; background-color: #777; margin: 4px 0; }
+    .form-row-mid { display: flex; align-items: flex-start; justify-content: center; gap: 64px; margin-bottom: 32px; }
+    .helper-text { font-size: 12px; color: #444; margin-top: 32px; }
+    .time-period-section { max-width: 440px; margin: 0 auto 30px; }
+    .time-period-title { font-size: 13px; font-weight: 700; color: #222; margin-bottom: 8px; }
+    .date-row { display: flex; gap: 24px; }
+    .date-field { flex: 1; }
+    .date-field label { display: block; font-size: 12px; color: #333; margin-bottom: 4px; }
+    .captcha-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 24px; }
+    .captcha-box { background-color: #8c9299; color: #111; font-weight: 700; font-size: 18px; letter-spacing: 2px; padding: 6px 16px; border: 1px solid #555; border-radius: 3px; user-select: none; }
+    .captcha-icons { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: #333; cursor: pointer; }
+    .captcha-input { width: 110px; padding: 7px 10px; font-size: 13px; border: 1px solid #555; border-radius: 3px; background-color: #fff; }
+    .btn-row { display: flex; justify-content: flex-end; gap: 14px; max-width: 720px; margin: 0 auto 32px; }
+    .btn-search { padding: 8px 30px; border-radius: 20px; border: none; background-color: #8a9099; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-clear { padding: 8px 26px; border-radius: 20px; border: 1px solid #333; background-color: #fff; color: #222; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .result-message { text-align: center; font-size: 15px; font-weight: 700; color: #111; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="top-bar"><div>Skip To Main Content</div><div class="top-bar-right"><span>Support</span><span class="divider">|</span><span>A- A A+</span><span class="divider">|</span><span>English</span><span class="divider">|</span><span>FRBS</span></div></div>
+  <header class="header">
+    <div class="header-left">
+      <img src="rbi-logo-gold.png" class="rbi-logo" alt="Reserve Bank of India Logo" />
+      <div class="bank-name">
+        <div class="hi">भारतीय रिज़र्व बैंक</div>
+        <div class="en">Reserve Bank of India</div>
+        <div class="sub">India's Central Bank</div>
+      </div>
+    </div>
+    <div class="header-center"><h1>Fraud, Remittance and Borrower<br />Status</h1></div>
+    <div class="header-right">
+      <div class="user-id">CIMS_CMCR.ZOLUC</div>
+      <div class="last-login">
+        <span>Last Login :</span>
+        <input id="lastLogin" type="text" class="last-login-input" value="Dec 29, 2026, 9:56:06 AM" aria-label="Last Login Date and Time" />
+      </div>
+    </div>
+  </header>
+  <div class="breadcrumb">Central Fraud Registry (CFR) &gt; Search</div>
+  <main class="container">
+    <div class="page-title">Search for Fraudulent Activities</div>
+    <div class="form-row-top">
+      <div class="field-group"><label for="pan">PAN</label><input id="pan" type="text" class="input-box" value="ECCPS1082N" /></div>
+      <div class="or-divider">OR</div>
+      <div class="field-group"><label for="partyName">Party / Account Name or Associate Concern Name</label><input id="partyName" type="text" class="input-box" placeholder="Enter name" disabled /></div>
+    </div>
+    <div class="form-row-mid">
+      <div class="field-group"><label for="amount">Amount Involved (₹ in Lakh)*</label><select id="amount" class="input-box" disabled><option selected>All</option></select></div>
+      <div class="field-group"><div class="helper-text">Enter atleast 4 letters</div></div>
+    </div>
+    <div class="time-period-section">
+      <div class="time-period-title">Time Period</div>
+      <div class="date-row">
+        <div class="date-field"><label for="fromDate">From</label><input id="fromDate" type="date" class="input-box" value="2023-01-01" /></div>
+        <div class="date-field"><label for="toDate">To</label><input id="toDate" type="date" class="input-box" value="2026-01-02" /></div>
+      </div>
+    </div>
+    <div class="captcha-row">
+      <div id="captchaDisplay" class="captcha-box">24+9</div>
+      <div class="captcha-icons" title="Refresh Captcha" onclick="refreshCaptcha()"><span>&#x21bb;</span></div>
+      <span>=</span>
+      <input id="captchaInput" type="text" class="captcha-input" placeholder="Captcha" />
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-search" onclick="handleSearch()">Search</button>
+      <button type="button" class="btn-clear" onclick="handleClear()">Clear All</button>
+    </div>
+    <div id="resultMessage" class="result-message">No Records Found!</div>
+  </main>
+  <script>
+    let num1 = 24, num2 = 9;
+    function refreshCaptcha() {
+      num1 = Math.floor(Math.random() * 25) + 5;
+      num2 = Math.floor(Math.random() * 15) + 1;
+      document.getElementById("captchaDisplay").textContent = `${num1}+${num2}`;
+      document.getElementById("captchaInput").value = "";
+    }
+    function handleSearch() {
+      const entered = document.getElementById("captchaInput").value.trim();
+      const resultEl = document.getElementById("resultMessage");
+      if (!entered) {
+        resultEl.textContent = "Please enter the Captcha.";
+        return;
+      }
+      if (!/^\d+$/.test(entered) || Number(entered) !== num1 + num2) {
+        resultEl.textContent = "Invalid Captcha. Please try again.";
+        return;
+      }
+      resultEl.textContent = "No Records Found!";
+    }
+    function handleClear() {
+      document.getElementById("pan").value = "";
+      document.getElementById("fromDate").value = "2023-01-01";
+      document.getElementById("toDate").value = "2026-01-02";
+      document.getElementById("captchaInput").value = "";
+      document.getElementById("resultMessage").textContent = "No Records Found!";
+    }
+  </script>
+</body>
+</html>
